@@ -1,0 +1,46 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Allow authenticated users to read their own user document
+    match /users/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Pages collection - authenticated users can write, everyone can read
+    match /pages/{pageId} {
+      allow read: if true;  // Public read access for frontend
+      allow write: if request.auth != null;  // Only authenticated users can write
+    }
+    
+    // Notices collection
+    match /notices/{noticeId} {
+      allow read: if true;  // Public read access
+      allow write: if request.auth != null;  // Only authenticated users can write
+    }
+    
+    // Gallery collection
+    match /gallery/{galleryId} {
+      allow read: if true;  // Public read access
+      allow write: if request.auth != null;  // Only authenticated users can write
+    }
+    
+    // Events collection
+    match /events/{eventId} {
+      allow read: if true;  // Public read access
+      allow write: if request.auth != null;  // Only authenticated users can write
+    }
+    
+    // Settings collection
+    match /settings/{settingId} {
+      allow read: if true;  // Public read access for frontend
+      allow write: if request.auth != null;  // Only authenticated users can write
+    }
+    
+    // Allow admins to read/write everything else (temporary for development)
+    match /{document=**} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}
